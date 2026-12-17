@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SewaGedung - Form Pemesanan</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<header class="page-head">
+  <div class="container">
+    <h1 class="hero-title mb-2" style="font-size:clamp(1.8rem,4vw,2.8rem)">Form pemesanan gedung</h1>
+    <p class="fs-5 text-white-50 mb-0">Isi data, biaya dihitung otomatis.</p>
+  </div>
+</header>
+
+<main class="container pb-5">
+  <div id="sukses" class="card-soft p-5 text-center d-none">
+    <div class="icon-badge mx-auto mb-3" style="width:72px;height:72px;font-size:2rem"><i class="bi bi-check2-circle"></i></div>
+    <h2 class="fw-bold">Pemesanan terkirim</h2>
+    <p class="text-secondary mb-1" id="ringkas"></p>
+    <p class="text-secondary">Status awal: <span class="badge rounded-pill text-bg-warning">Menunggu</span></p>
+    <div class="d-flex gap-2 justify-content-center">
+      <a href="pemesanan.html" class="btn btn-primary px-4">Lihat Data Pemesanan</a>
+      <a href="pesan.html" class="btn btn-outline-primary px-4">Pesan Lagi</a>
+    </div>
+  </div>
+
+  <div class="row g-4" id="areaForm">
+    <div class="col-lg-8">
+      <form id="form" class="card-soft p-4 p-lg-5" novalidate>
+        <h2 class="h5 fw-bold mb-3">Data pemesan</h2>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="nama" class="form-label fw-semibold">Nama lengkap</label>
+            <input id="nama" class="form-control" required>
+            <div class="invalid-feedback">Nama wajib diisi.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="hp" class="form-label fw-semibold">No. HP</label>
+            <input id="hp" type="tel" class="form-control" required pattern="[0-9+ ]{9,15}" placeholder="08xxxxxxxxxx">
+            <div class="invalid-feedback">Isi nomor HP yang valid (9-15 angka).</div>
+          </div>
+        </div>
+
+        <h2 class="h5 fw-bold mb-3">Detail sewa</h2>
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="gedung" class="form-label fw-semibold">Pilih gedung</label>
+            <select id="gedung" class="form-select" required><option value="">-- Pilih gedung --</option></select>
+            <div class="invalid-feedback">Pilih salah satu gedung.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="mulai" class="form-label fw-semibold">Tanggal mulai</label>
+            <input id="mulai" type="date" class="form-control" required>
+            <div class="invalid-feedback">Tanggal mulai wajib diisi.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="selesai" class="form-label fw-semibold">Tanggal selesai</label>
+            <input id="selesai" type="date" class="form-control" required>
+            <div class="invalid-feedback">Tanggal selesai wajib diisi.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="jml" class="form-label fw-semibold">Jumlah hari</label>
+            <input id="jml" class="form-control" value="-" readonly>
+          </div>
+          <div class="col-12">
+            <label for="catatan" class="form-label fw-semibold">Keperluan / catatan <span class="text-secondary fw-normal">(opsional)</span></label>
+            <textarea id="catatan" rows="3" class="form-control" placeholder="Contoh: resepsi pernikahan, seminar"></textarea>
+          </div>
+        </div>
+        <div id="galat" class="alert alert-danger d-none mt-4 mb-0" role="alert"></div>
+      </form>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="position-sticky" style="top:90px">
+        <div class="card-soft overflow-hidden mb-3">
+          <div id="fotoGedung" class="foto" style="height:150px"></div>
+          <div class="p-3">
+            <div class="fw-bold" id="namaG">Belum memilih gedung</div>
+            <div class="small text-secondary" id="infoG">Pilih gedung untuk melihat detail.</div>
+          </div>
+        </div>
+        <div class="card-soft p-4">
+          <h2 class="h6 fw-bold mb-3">Rincian biaya</h2>
+          <div class="d-flex justify-content-between small mb-2"><span class="text-secondary">Harga per hari</span><span id="rHarga">-</span></div>
+          <div class="d-flex justify-content-between small mb-3"><span class="text-secondary">Jumlah hari</span><span id="rHari">-</span></div>
+          <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3"><span class="fw-semibold">Total</span><span class="fs-4 fw-bold text-primary" id="rTotal">Rp 0</span></div>
+          <button class="btn btn-primary w-100 py-2" form="form">Kirim Pemesanan</button>
+          <div class="small text-secondary mt-2">Data tersimpan ke Data Pemesanan.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+<script>
+  requireLogin();
+  renderNav('pesan');
+
+  const form = $('#form');
+  $('#nama').value = Auth.user().nama;
+  $('#mulai').min = $('#selesai').min = hariIni();
+  $('#gedung').insertAdjacentHTML('beforeend', DB.get('gedung').map(g => `<option value="${g.id}">${esc(g.nama)} - ${rupiah(g.harga)}/hari</option>`).join(''));
+  const pre = new URLSearchParams(location.search).get('gedung');
+  if (pre) $('#gedung').value = pre;
+
+  function hitung() {
+    const g = DB.get('gedung').find(x => x.id === Number($('#gedung').value));
+    const n = hari($('#mulai').value, $('#selesai').value);
+    $('#jml').value = n ? n + ' hari' : '-';
+    $('#fotoGedung').style.cssText = g ? fotoStyle(g) : '';
+    $('#namaG').textContent = g ? g.nama : 'Belum memilih gedung';
+    $('#infoG').textContent = g ? `${g.kapasitas} orang - ${g.alamat}` : 'Pilih gedung untuk melihat detail.';
+    $('#rHarga').textContent = g ? rupiah(g.harga) : '-';
+    $('#rHari').textContent = n ? n + ' hari' : '-';
+    $('#rTotal').textContent = rupiah(g ? g.harga * n : 0);
+    return { g, n };
+  }
+  form.addEventListener('input', hitung);
+  hitung();
+
+  function galat(msg) { const a = $('#galat'); a.textContent = msg; a.classList.toggle('d-none', !msg); }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    form.classList.add('was-validated');
+    galat('');
+    if (!form.checkValidity()) return;
+    const { g, n } = hitung();
+    const mulai = $('#mulai').value, selesai = $('#selesai').value;
+    if (selesai < mulai) return galat('Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+    if (bentrok(g.id, mulai, selesai, null)) return galat('Gedung sudah dipesan pada tanggal tersebut. Pilih tanggal lain.');
+
+    // simpan / cari pelanggan berdasarkan no. HP
+    const pel = DB.get('pelanggan');
+    const hp = $('#hp').value.trim();
+    let p = pel.find(x => x.hp === hp);
+    if (!p) { p = { id: DB.nextId(pel), nama: $('#nama').value.trim(), hp, email: '', alamat: '' }; pel.push(p); DB.set('pelanggan', pel); }
+
+    // simpan pemesanan
+    const pem = DB.get('pemesanan');
+    pem.push({ id: DB.nextId(pem), pelangganId: p.id, gedungId: g.id, tglMulai: mulai, tglSelesai: selesai, total: g.harga * n, status: 'Menunggu', catatan: $('#catatan').value.trim() });
+    DB.set('pemesanan', pem);
+
+    $('#areaForm').classList.add('d-none');
+    $('#ringkas').textContent = `${g.nama}, ${tgl(mulai)} - ${tgl(selesai)} (${n} hari). Total ${rupiah(g.harga * n)}.`;
+    $('#sukses').classList.remove('d-none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>

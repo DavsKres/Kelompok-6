@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SewaGedung - Data Pelanggan</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="nav"></div>
+
+<header class="page-head">
+  <div class="container d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <h1 class="hero-title mb-2" style="font-size:clamp(1.8rem,4vw,2.8rem)">Data pelanggan</h1>
+      <p class="fs-5 text-white-50 mb-0">Tambah, lihat, ubah, hapus, dan cari pelanggan.</p>
+    </div>
+    <button id="btnTambah" class="btn btn-light px-4"><i class="bi bi-plus-lg me-1"></i>Tambah pelanggan</button>
+  </div>
+</header>
+
+<main class="container pb-5">
+  <div class="card-soft p-4">
+    <div class="mb-3">
+      <label for="cari" class="visually-hidden">Cari pelanggan</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 rounded-start-4"><i class="bi bi-search"></i></span>
+        <input id="cari" type="search" class="form-control border-start-0" placeholder="Cari nama, no. HP, atau email">
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>No</th><th>Nama</th><th>No. HP</th><th>Email</th><th>Alamat</th><th class="text-end">Aksi</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="small text-secondary mt-3" id="info"></div>
+  </div>
+</main>
+
+<div class="modal fade" id="modalForm" tabindex="-1" aria-labelledby="judulModal" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form id="form" class="modal-content" novalidate>
+      <div class="modal-header border-0 pb-0"><h2 class="modal-title h5 fw-bold" id="judulModal"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12"><label for="f-nama" class="form-label fw-semibold">Nama</label><input id="f-nama" name="nama" class="form-control" required><div class="invalid-feedback">Wajib diisi.</div></div>
+          <div class="col-md-6"><label for="f-hp" class="form-label fw-semibold">No. HP</label><input id="f-hp" name="hp" type="tel" class="form-control" required pattern="[0-9+ ]{9,15}"><div class="invalid-feedback">Isi nomor HP yang valid.</div></div>
+          <div class="col-md-6"><label for="f-email" class="form-label fw-semibold">Email</label><input id="f-email" name="email" type="email" class="form-control"><div class="invalid-feedback">Format email tidak valid.</div></div>
+          <div class="col-12"><label for="f-alamat" class="form-label fw-semibold">Alamat</label><textarea id="f-alamat" name="alamat" rows="2" class="form-control"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary px-4">Simpan</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+<script>
+  requireLogin();
+  renderNav('pelanggan');
+  initCrud({
+    key: 'pelanggan',
+    title: 'Pelanggan',
+    searchText: r => [r.nama, r.hp, r.email, r.alamat].join(' '),
+    validate: (d, id) => DB.get('pelanggan').some(x => x.hp === d.hp && x.id !== id) ? 'No. HP sudah terdaftar.' : null,
+    columns: [
+      { cell: r => `<span class="fw-semibold">${esc(r.nama)}</span>` },
+      { cell: r => esc(r.hp) },
+      { cell: r => esc(r.email || '-') },
+      { cell: r => esc(r.alamat || '-') }
+    ]
+  });
+</script>
+</body>
+</html>
